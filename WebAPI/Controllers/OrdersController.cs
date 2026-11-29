@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Services;
 using Entities;
+using AutoMapper;
+using DTOs;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace WebAPI.Controllers
@@ -12,10 +14,12 @@ namespace WebAPI.Controllers
     {
         IOrderService _orderService;
         ILogger<OrdersController> _logger;
-        public OrdersController(IOrderService orderService, ILogger<OrdersController> logger)
+        IMapper _mapper;
+        public OrdersController(IOrderService orderService, ILogger<OrdersController> logger,IMapper mapper)
         {
             _orderService = orderService;
             _logger = logger;
+            _mapper = mapper;
         }
         // GET: api/<OrdersController>
         [HttpGet]
@@ -33,13 +37,15 @@ namespace WebAPI.Controllers
 
         // POST api/<OrdersController>
         [HttpPost]
-        public async Task<ActionResult<Order>> Post([FromBody] Order order)
+        public async Task<ActionResult<Order>> Post([FromBody] OrderRequestDTO orderRequestDTO)
         {
+            Order order = _mapper.Map<OrderRequestDTO, Order>(orderRequestDTO);
             Order newOrder = await _orderService.AddOrder(order);
             if (newOrder == null)
                 return BadRequest();
+            OrderResponseDTO orderResponseDTO = _mapper.Map<Order, OrderResponseDTO>(order);
             _logger.LogInformation($"Added order number: {order.Id}, by user number: {order.UserId} ");
-            return CreatedAtAction(nameof(Get), new { id = newOrder.Id }, newOrder);
+            return CreatedAtAction(nameof(Get), new { id = orderResponseDTO.Id }, orderResponseDTO);
 
         }
 

@@ -6,6 +6,7 @@ namespace Repositories
     public class UserRepository:IUserRepository
     {
         StoreDBContext _context;
+        
         public UserRepository(StoreDBContext context)
         {
             _context = context;
@@ -15,6 +16,7 @@ namespace Repositories
         {
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
+
             return user;
         }
 

@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Services;
 using Entities;
+using AutoMapper;
+using DTOs;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace WebAPI.Controllers
@@ -10,32 +12,36 @@ namespace WebAPI.Controllers
     public class ProductsController : ControllerBase
     {
         IProductsService _productsService;
-        public ProductsController(IProductsService productsService)
+        IMapper _mapper;
+        public ProductsController(IProductsService productsService, IMapper mapper)
         {
             _productsService = productsService;
+            _mapper = mapper;
         }
 
         // GET: api/<ProductsController>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> Get([FromQuery]int position,[FromQuery] int skip, [FromQuery] string? name, [FromQuery] string? desc,
+        public async Task<ActionResult<IEnumerable<ProductDTO>>> Get([FromQuery]int position,[FromQuery] int skip, [FromQuery] string? name, [FromQuery] string? desc,
            [FromQuery] int? minPrice, [FromQuery] int? maxPrice, [FromQuery] int?[] categoriesId)
         {
 
             IEnumerable<Product>  products=await _productsService.GetProducts(position, skip, name, desc, minPrice, maxPrice, categoriesId);
             if(products == null)
                 return NotFound();
-            return Ok(products);
+            IEnumerable<ProductDTO> productsDTOs = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductDTO>>(products);
+            return Ok(productsDTOs);
 
         }
 
         // GET api/<ProductsController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Product>> Get([FromQuery] int id)
+        public async Task<ActionResult<ProductDTO>> Get(int id)
         {
             Product product = await _productsService.GetProduct(id);
             if (product == null)
                 return NotFound();
-            return Ok(product);
+            ProductDTO productDTO = _mapper.Map<Product, ProductDTO>(product);
+            return Ok(productDTO);
   
         }
 

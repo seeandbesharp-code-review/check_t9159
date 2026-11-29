@@ -15,7 +15,7 @@ namespace Repositories
         }
         public async Task<IEnumerable<Category>> GetCategories()
         {
-            IEnumerable<Category> categories = await _context.Categories.ToListAsync();
+            IEnumerable<Category> categories = await _context.Categories.Include(c=>c.Products).ToListAsync();
             return categories;
         }
     }
