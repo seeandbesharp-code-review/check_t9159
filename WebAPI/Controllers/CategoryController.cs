@@ -27,6 +27,7 @@ namespace WebAPI.Controllers
                 return NotFound();
             IEnumerable<CategoryDTO> categoriesDTOs = _mapper.Map<IEnumerable<Category>, IEnumerable<CategoryDTO>>(categories);
             return Ok(categoriesDTOs);
+
         }
     }
 }

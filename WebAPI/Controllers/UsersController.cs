@@ -25,7 +25,6 @@ namespace WebAPI.Controllers
             _logger = logger;
             _mapper = mapper;
         }
-
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
         public string Get(int id)
